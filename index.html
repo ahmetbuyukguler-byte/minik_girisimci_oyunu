@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Minik Girişimci Oyunu</title>
+<style>
+body {font-family: Arial, sans-serif; background: linear-gradient(#e1f5fe,#fff); text-align:center;}
+#screen {max-width:750px; margin:30px auto; background:white; padding:25px; border-radius:20px; box-shadow:0 0 15px rgba(0,0,0,0.2);} 
+.hidden {display:none;}
+#top {display:flex; justify-content:space-between; align-items:center; font-size:20px;}
+#stars {font-size:22px;}
+#icon {font-size:60px; margin:10px;}
+#question {font-size:26px; margin:15px;}
+#answers {display:flex; justify-content:space-around; margin-top:20px;}
+button {width:30%; padding:18px; font-size:18px; border-radius:15px; border:none; cursor:pointer; color:white;}
+button:nth-child(1){background:#4caf50;} button:nth-child(2){background:#ff9800;} button:nth-child(3){background:#03a9f4;}
+#feedback {font-size:20px; margin-top:15px;}
+#startBtn {background:#673ab7; width:60%; font-size:22px; color:white;}
+</style>
+</head>
+<body>
+<div id="screen">
+
+<!-- INTRO -->
+<div id="intro">
+  <h1>🎮 Minik Girişimci Oyununa Hoş Geldin!</h1>
+  <p style="font-size:20px;">
+  🌟 <b>Girişimcilik, bir sorunu fark edip ona çözüm bulmaktır.</b><br><br>
+  Etrafına bak 👀<br>
+  Doğru çözümü seç ⭐<br>
+  Ve girişimci gibi düşün!
+  </p>
+  <button id="startBtn" onclick="startGame()">Oyuna Başla 🚀</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="hidden">
+  <div id="top"><div>🧠 Minik Girişimci</div><div id="stars">⭐ 0</div></div>
+  <div id="icon"></div>
+  <div id="question"></div>
+  <div id="answers"></div>
+  <div id="feedback"></div>
+</div>
+
+<!-- END -->
+<div id="end" class="hidden">
+  <h1>🏆 Tebrikler!</h1>
+  <p style="font-size:24px;">
+  Oyunu bitirdin 🎉<br><br>
+  <b>Girişimci sorun çözer!</b>
+  </p>
+  <p id="finalStars"></p>
+</div>
+
+</div>
+
+<script>
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+const audioCtx = new AudioCtx();
+function beep(freq){const o=audioCtx.createOscillator();const g=audioCtx.createGain();o.frequency.value=freq;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.4);} 
+
+const questions = [
+ {icon:'💧', q:'Ali çok susadı', a:['Su ver','Oyuncak al','Uyut'], c:0},
+ {icon:'✏️', q:'Ayşe’nin kalemi yok', a:['Top ver','Kalem ver','Şeker ver'], c:1},
+ {icon:'👟', q:'Ayakkabı yırtıldı', a:['Tamir et','At','Sakla'], c:0},
+ {icon:'🥪', q:'Herkes çok aç', a:['Sandviç yap','Uyku ver','Oyun oyna'], c:0},
+ {icon:'🧸', q:'Oyuncak kırıldı', a:['Tamir et','At','Sakla'], c:0},
+ {icon:'☀️', q:'Hava çok sıcak', a:['Mont sat','Su sat','Battaniye ver'], c:1},
+ {icon:'❄️', q:'Herkes üşüyor', a:['Mont ver','Dondurma ver','Su ver'], c:0},
+ {icon:'📒', q:'Defteri olmayan var', a:['Defter ver','Top ver','Oyna'], c:0},
+ {icon:'🌧️', q:'Yağmur yağıyor', a:['Şemsiye ver','Dondurma sat','Top ver'], c:0},
+ {icon:'😴', q:'Herkes yoruldu', a:['Dinlenme alanı','Koş','Temizlik yap'], c:0},
+ {icon:'😊', q:'Arkadaşın üzgün', a:['Onu mutlu et','Çöp topla','Mont ver'], c:0},
+ {icon:'👟', q:'Ayakkabı yırtıldı', a:['Yenisini ver','At','Sakla'], c:0},
+ {icon:'🧹', q:'Sınıf çok karışık', a:['Topla','Dağıt','Uyut'], c:0},
+ {icon:'😐', q:'Herkes sıkıldı', a:['Oyun kur','Temizlik yap','Uyut'], c:0},
+ {icon:'✏️', q:'Kalem kırıldı', a:['Yenisini ver','At','Sakla'], c:0},
+ {icon:'📘', q:'Kitabı olmayan var', a:['Kitap ver','Koş','Top ver'], c:0},
+ {icon:'🍋', q:'Limonata satıyoruz! Fiyat seç', a:['1 jeton','2 jeton','3 jeton'], c:1}
+];
+
+let i=0, stars=0;
+function startGame(){document.getElementById('intro').classList.add('hidden');document.getElementById('game').classList.remove('hidden');loadQ();}
+function loadQ(){document.getElementById('feedback').innerText='';const q=questions[i];document.getElementById('icon').innerText=q.icon;document.getElementById('question').innerText=q.q;const a=document.getElementById('answers');a.innerHTML='';q.a.forEach((t,idx)=>{const b=document.createElement('button');b.innerText=t;b.onclick=()=>check(idx);a.appendChild(b);});}
+function check(idx){const q=questions[i];if(idx===q.c){stars++;document.getElementById('stars').innerText='⭐ '+stars;document.getElementById('feedback').innerText='Aferin! Bu bir girişimci fikri!';beep(800);i++;if(i<questions.length){setTimeout(loadQ,700);}else{endGame();}}else{document.getElementById('feedback').innerText='Bir daha dene';beep(200);}}
+function endGame(){document.getElementById('game').classList.add('hidden');document.getElementById('end').classList.remove('hidden');document.getElementById('finalStars').innerText='Toplam Yıldız: '+stars;beep(1000);} 
+</script>
+</body>
+</html>
